@@ -82,6 +82,18 @@ public class XmlStreamWriterTest {
     }
 
     @Test
+    public void testHostilePrologEncodingNotAtStart() throws IOException {
+        // CVE-2024-47554: the encoding declaration is only honored at the start of the XML prolog,
+        // repeated "<?xml" starts are not scanned for a later declaration.
+        final StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 500; i++) {
+            sb.append("<?xml");
+        }
+        sb.append(" version=\"1.0\" encoding=\"ISO-8859-1\"?>\n<text>text</text>");
+        checkXmlContent(sb.toString(), "UTF-8", null);
+    }
+
+    @Test
     public void testEmpty() throws IOException {
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (final XmlStreamWriter writer = new XmlStreamWriter(out)) {
